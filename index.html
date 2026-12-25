@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marine DocTrack — Document Control</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Boot / Loading Splash -->
+  <div id="bootScreen" class="auth-screen">
+    <div class="boot-card">
+      <div class="brand-mark" style="width:38px;height:38px;font-size:16px">M</div>
+      <div style="font-weight:600;color:var(--text);font-size:15px">Marine DocTrack</div>
+      <div style="font-size:12.5px;color:var(--text-subtle)" id="bootText">Menghubungkan ke Supabase...</div>
+    </div>
+  </div>
+
+  <!-- Auth Screen (Login & Daftar Akun) -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" style="width:34px;height:34px;font-size:15px">M</div>
+        <div>
+          <div class="brand-title" style="font-size:16px">Marine DocTrack</div>
+          <div class="brand-sub">Document Control · MAR</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Masuk</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup">Daftar Akun</button>
+      </div>
+
+      <div id="authMessage" class="auth-alert hidden"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="input-control" placeholder="nama@perusahaan.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="input-control" placeholder="Masukkan password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%;padding:10px">Masuk ke Dashboard</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" class="auth-form hidden">
+        <div class="field">
+          <label for="signupName">Nama Lengkap <span class="req">*</span></label>
+          <input type="text" id="signupName" class="input-control" placeholder="Contoh: Budi Santoso" required />
+        </div>
+        <div class="field">
+          <label for="signupDept">Departemen</label>
+          <select id="signupDept" class="input-control">
+            <option value="HGCI">HGCI</option>
+            <option value="FIN">FIN</option>
+            <option value="TEC">TEC</option>
+            <option value="SCM">SCM</option>
+            <option value="OPR">OPR</option>
+            <option value="MKT">MKT</option>
+            <option value="QHSE">QHSE</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email <span class="req">*</span></label>
+          <input type="email" id="signupEmail" class="input-control" placeholder="nama@perusahaan.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="signupPassword">Password <span class="req">*</span></label>
+          <input type="password" id="signupPassword" class="input-control" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="signupSubmitBtn" style="width:100%;padding:10px">Buat Akun Baru</button>
+        <div class="auth-footnote">
+          Pendaftar baru otomatis berstatus <strong>User</strong>. Akun Document Controller (<code>dc</code>) telah dikonfigurasi untuk email admin.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Authenticated App -->
+  <div id="appWrapper" class="hidden">
+    <!-- Mobile Sticky Top Header -->
+    <header class="mobile-header">
+      <div class="mobile-brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-title" style="font-size:14.5px">Marine DocTrack</div>
+          <div class="brand-sub" style="font-size:9.5px" id="mobileRoleLabel">-</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" class="btn btn-outline btn-sm" id="mobileRefreshBtn" title="Refresh data" aria-label="Refresh data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" id="mobileLogoutBtn">Keluar</button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <!-- Desktop Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <div class="brand-title">Marine DocTrack</div>
+            <div class="brand-sub">Document Control · MAR</div>
+          </div>
+        </div>
+
+        <div class="role-card">
+          <div class="role-card-label">
+            <span>Akun Aktif</span>
+            <span class="role-pill" id="sidebarRoleBadge">USER</span>
+          </div>
+          <div class="profile-name" id="whoamiName">-</div>
+          <div class="profile-email" id="whoamiEmail">-</div>
+        </div>
+
+        <nav class="nav-section" aria-label="Navigasi Utama">
+          <div class="nav-label">Menu</div>
+          <button type="button" class="nav-item" data-view="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="catalog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Katalog Dokumen</span>
+          </button>
+          <button type="button" class="nav-item" data-view="revisions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span id="navRevLabel">Antrian Review</span>
+            <span class="nav-badge hidden" id="navRevBadge">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="register" id="navRegisterBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            <span>Registrasi Baru</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="proto-note cloud-note">
+            Tersambung ke Supabase Cloud. Semua dokumen, revisi, dan file tersinkronisasi aman via RLS.
+          </div>
+          <button type="button" class="btn-sidebar-ghost" id="sidebarRefreshBtn">Refresh Data</button>
+          <button type="button" class="btn-sidebar-ghost" id="logoutBtn">Keluar (Logout)</button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content" id="mainContent"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigasi Mobile">
+      <button type="button" class="bottom-nav-btn" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Katalog</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="revisions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span id="bottomRevLabel">Review</span>
+        <span class="bottom-badge hidden" id="bottomRevBadge">0</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="register" id="bottomRegisterBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Registrasi</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modalBox">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" id="modalTitle">-</h3>
+          <div id="modalSubtitle" style="font-size:12px;color:var(--text-subtle);margin-top:2px;"></div>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Pinned Supabase JS Client (UMD bundle works on both HTTPS hosting and local file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
